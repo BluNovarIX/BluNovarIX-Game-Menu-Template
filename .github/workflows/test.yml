@@ -17,5 +17,6 @@ jobs:
           node-version: 20
       - run: npm install
       - run: node --check app.js
+      - run: node --check menu-config.js
       - run: npx playwright install --with-deps chromium
       - run: npm test
