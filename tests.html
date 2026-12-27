@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Menu Template Tests</title><style>body{font:14px system-ui;background:#0c1118;color:#e6ebf2;padding:16px}h1{font-size:20px}button{padding:9px 12px;border-radius:8px}iframe{width:390px;height:844px;max-width:100%;border:1px solid #526176;border-radius:12px;background:#141b25}#results{padding:0;list-style:none}li{padding:7px 9px;margin:5px 0;border-radius:7px;background:#141b25}li.pass{border-left:4px solid #28a36a}li.fail{border-left:4px solid #d9534f}.muted{color:#8996a9}</style></head><body><h1>Game Menu Template · Function Tests</h1><p class="muted">The test page loads the template in a mobile-sized frame and checks its main interactions. No game data is required.</p><button id="run">Run tests</button> <span id="summary">Loading template…</span><ul id="results"></ul><iframe id="game" src="index.html?test-run=1" title="Template test instance"></iframe><script>
+const frame=document.getElementById("game"),results=document.getElementById("results"),summary=document.getElementById("summary");
+function report(name,ok,detail=""){const li=document.createElement("li");li.className=ok?"pass":"fail";li.textContent=(ok?"PASS · ":"FAIL · ")+name+(detail?" — "+detail:"");results.append(li);return ok}
+async function run(){results.innerHTML="";let passed=0,total=0;const check=(n,fn)=>{total++;try{const x=fn();if(x&&typeof x.then==="function")return x.then(()=>{passed++;report(n,true)}).catch(e=>report(n,false,e.message));passed++;report(n,true)}catch(e){report(n,false,e.message)}};
+const w=frame.contentWindow,d=frame.contentDocument,api=w.GameMenu;
+if(!api){report("Template loaded",false,"GameMenu API not found");summary.textContent="Tests could not start";return}
+const checks=api.selfTest();checks.forEach(x=>{total++;if(x.ok)passed++;report(x.name,x.ok,x.error||"")});
+check("Dock contains one button per menu",()=>{if(d.querySelectorAll("#menuDock button").length!==api.getConfig().length)throw Error("Dock and config count differ")});
+check("Menu opens and shows its options",()=>{api.open(api.getConfig()[0].id);if(d.querySelector("#menuPanel").hidden||!d.querySelector("#menuPanel .menu-option"))throw Error("Menu did not open")});
+check("Selecting an option emits game-menu:action",()=>{let got=false;w.addEventListener("game-menu:action",()=>got=true,{once:true});const m=api.getConfig()[0],o=m.options[0];api.emit(m.id,o.id);if(!got)throw Error("No action event received")});
+check("Settings panel opens",()=>{api.openSettings();if(d.querySelector("#settingsPanel").hidden)throw Error("Settings did not open")});
+check("Admin panel opens",()=>{api.openAdmin();if(d.querySelector("#adminPanel").hidden)throw Error("Admin panel did not open")});
+check("Menu editor opens and supports adding a menu",()=>{api.edit();const before=d.querySelectorAll(".editor-menu").length;d.querySelector("#addMenuButton").click();const after=d.querySelectorAll(".editor-menu").length;if(after!==before+1)throw Error("Add menu did not add one section");d.querySelector("#cancelEditor").click()});
+check("Mobile dock uses compact 38px buttons",()=>{const b=d.querySelector("#menuDock button"),width=parseFloat(w.getComputedStyle(b).width);if(Math.abs(width-38)>1)throw Error("Expected 38px; got "+width+"px")});
+check("Game-specific storage is namespaced",()=>{if(!d.body.dataset.gameId)throw Error("Missing data-game-id")});
+summary.textContent=passed+" / "+total+" checks passed";if(passed!==total)summary.textContent+=" · review failures below";
+}
+frame.addEventListener("load",()=>{summary.textContent="Template loaded · ready";});document.getElementById("run").onclick=run;
+</script></body></html>
