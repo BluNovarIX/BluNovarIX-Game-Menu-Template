@@ -55,6 +55,6 @@ test("menu configuration can be removed and options are editable", async ({ page
 test("manual mobile test page reports all checks passing", async ({ page }) => {
   await page.goto("/tests.html");
   await page.locator("#run").click();
-  await expect(page.locator("#summary")).toContainText("8 / 8 checks passed");
+  await expect(page.locator("#summary")).toContainText("13 / 13 checks passed");
   await expect(page.locator("#results .fail")).toHaveCount(0);
 });
