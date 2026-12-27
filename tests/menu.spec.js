@@ -51,3 +51,10 @@ test("menu configuration can be removed and options are editable", async ({ page
   await page.locator("#menuDock button").first().click();
   await expect(page.locator("#menuPanel")).toContainText("Test option");
 });
+
+test("manual mobile test page reports all checks passing", async ({ page }) => {
+  await page.goto("/tests.html");
+  await page.locator("#run").click();
+  await expect(page.locator("#summary")).toContainText("8 / 8 checks passed");
+  await expect(page.locator("#results .fail")).toHaveCount(0);
+});
