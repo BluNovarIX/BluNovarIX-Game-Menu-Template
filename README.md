@@ -1,31 +1,60 @@
 # BluNovarIX Game Menu Template
 
-A mobile-first, reusable pop-out menu shell for browser management and simulation games.
+A portable, mobile-first pop-out menu framework for browser games. The layout is based on the latest compact Emergency Dispatcher Test interface, but contains no Emergency Dispatcher gameplay or service-specific logic.
 
-## Included
-- Compact icon dock and small top settings panel.
-- Boxed pop-out menus, matching the settings panel style.
-- Starter placeholder menus for Stations, Vehicles, Missions and Staff. These are examples, not mandatory game systems.
-- Menu editor: rename menus/options, change icons and descriptions, add or remove menus/options, and reorder menus.
-- Import/export menu configuration as JSON.
-- Dark/light appearance and locally saved menu configuration.
-- Custom browser event emitted when an option is selected.
+## Files
+- `index.html` — reusable page shell, dock, settings and admin panel.
+- `style.css` — responsive styling and sizing.
+- `menu-config.js` — **the main game-specific placeholder file**. Edit this to define the menus and options for each game.
+- `app.js` — menu framework, editor, settings, admin test tools and integration API.
+- `tests.html` — mobile-sized functionality test page.
 
-## Use in another game
-Copy `index.html`, `style.css` and `app.js` into the game, then edit the starter configuration at the top of `app.js`. Remove placeholder groups that do not apply and add the game's own sections/options. The editor can also do this at runtime; export the JSON configuration to reuse it.
+## Customise for any game
+Edit `menu-config.js`. Each menu has an `id`, `label`, `icon`, `description` and an `options` array. Each option has an `id`, `label`, `icon` and `description`.
 
-Listen for selected options:
+Replace the sample placeholders (Locations, Units, Operations and Personnel) with the sections your game actually uses. Add or remove any number of menus or options. The in-game Menu Editor also lets you rename, add, remove and reorder them, then save the configuration in the browser or export it as JSON.
+
+When copying these files into a game, include all four runtime files: `index.html`, `style.css`, `menu-config.js`, `app.js`. You can use the same framework in any number of games. Give each game a unique `data-game-id` on its `body` element (or remove that attribute to automatically namespace by page path) so local settings and saved menu configurations do not collide when several games share a GitHub Pages domain.
+
+## Connect the menus to game functionality
+The menu framework emits a custom event when an option is selected:
+
 ```js
 window.addEventListener("game-menu:action", event => {
-  const { menuId, optionId, menuLabel, optionLabel } = event.detail;
-  // Connect this option to the actual game screen or action.
+  const { menuId, menuLabel, optionId, optionLabel } = event.detail;
+  // Open the corresponding screen or run the game's own action here.
 });
 ```
 
-The menu is only the interface layer. It does not implement station purchasing, vehicle management, missions, etc.; connect each event to the relevant game systems.
+The framework also exposes a small API:
 
-## Deployment
-Enable GitHub Pages for the repository using the main branch and root folder. Open the published Pages URL on mobile.
+```js
+GameMenu.open("locations");
+GameMenu.close();
+GameMenu.openSettings();
+GameMenu.openAdmin();
+GameMenu.getConfig();
+GameMenu.setConfig(yourMenuArray);
+GameMenu.emit("locations", "overview");
+```
 
-## Notes
-The demo admin menu is for development/testing only. It is not secure authentication or a production admin permission system. Protect real admin functions in the game's own backend.
+It also emits `game-menu:pause`, `game-menu:speed` and `game-menu:test-event` events. These are integration hooks only; your game decides what they do.
+
+## Settings and admin
+Settings include theme, compact/standard sizing, reduced motion, configuration export and restoring the starter placeholders. The admin panel provides a generic test-event sender, test notifications and a local activity log.
+
+The admin panel is a development/testing interface, **not authentication or secure authorisation**. Never use its visibility as permission to perform privileged actions. Enforce real permissions in the game's own backend.
+
+## Layout dimensions
+The default compact layout follows the source game's recent geometry:
+- Header: 40px desktop / 38px mobile.
+- Icon dock: 46px desktop / 44px mobile, with 40px / 38px buttons.
+- Dock sits at the upper-left (52px desktop / 48px mobile).
+- Pop-out panels are narrow and independently scrollable; settings and admin are separate from the game menus.
+- Safe-area insets and portrait/landscape layouts are supported.
+
+## Test before integrating
+Open `tests.html` from the published GitHub Pages site. It loads the template in a 390px-wide mobile frame and checks the dock, menu open, action events, settings, admin panel, editor add-menu flow, and game-specific storage namespace.
+
+## Deploy
+In GitHub, enable Pages for the main branch and root folder. The test page will be available at `/tests.html` on the published site.
