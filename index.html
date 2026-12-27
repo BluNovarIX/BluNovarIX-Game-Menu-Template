@@ -1,7 +1,68 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101722"><title>Game Menu Template</title><link rel="stylesheet" href="style.css"></head>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141b25"><title>BluNovarIX Game Menu Template</title><link rel="stylesheet" href="style.css">
+</head>
 <body>
-<header class="topbar"><strong id="brand">GAME MENU TEMPLATE</strong><span class="pill">UI KIT</span><span class="spacer"></span><button id="settingsBtn" class="headbtn" aria-label="Settings">⚙</button><section id="settings" class="settings" hidden><div class="panelhead">Settings<button data-close>×</button></div><label class="settingrow">Appearance<select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label><label class="settingrow">Game title<input id="gameTitle" value="Game Menu Template" maxlength="32"></label><p class="hint">This is a reusable menu shell. Replace the example menu items with the systems your game needs.</p></section></header>
-<main class="stage"><section class="welcome"><div class="eyebrow">REUSABLE GAME INTERFACE</div><h1>Build your game’s menu.</h1><p>Open a menu from the dock. Use <b>Menu editor</b> to rename, add, remove, reorder and change the icons for every menu and option.</p><div class="callout"><b>Game-specific placeholders</b><p>Stations, vehicles, aircraft, facilities, missions, staff and other systems are examples only. Keep the ones your game needs and delete the rest.</p></div><div class="callout"><b>Connect your gameplay</b><p>Each option emits a custom browser event that your game can listen for:</p><code>window.addEventListener("game-menu:action", e =&gt; { /* handle e.detail */ });</code></div></section></main>
-<nav class="dock" id="dock" aria-label="Game menus"></nav><aside id="menuPanel" class="menupanel" hidden></aside>
-<div id="modal" class="modalshade" hidden><div class="modal"></div></div><div id="toast" class="toast" hidden></div><script src="app.js"></script></body></html>
+<header class="game-header">
+  <b class="game-logo" id="gameTitle">GAME MENU TEMPLATE</b>
+  <span class="status-chip" id="headerStatus">MENU DEMO</span>
+  <span class="header-spacer"></span>
+  <button class="top-control" id="pauseButton" title="Pause / resume" aria-label="Pause or resume">Ⅱ</button>
+  <button class="top-control speed-control" id="speedButton" title="Cycle speed" aria-label="Cycle speed">1×</button>
+  <button class="top-control settings-control" id="settingsButton" title="Settings" aria-label="Settings" aria-expanded="false">⚙</button>
+</header>
+
+<main id="gameSurface">
+  <div class="demo-map" aria-hidden="true">
+    <div class="map-grid"></div><div class="map-road road-one"></div><div class="map-road road-two"></div><div class="map-road road-three"></div>
+    <div class="map-water"></div><span class="map-label label-one">GAME WORLD</span><span class="map-label label-two">INTERFACE PREVIEW</span>
+  </div>
+  <section class="welcome-card">
+    <div class="eyebrow">BLUNOVARIX · REUSABLE INTERFACE</div>
+    <h1>Your game.<br> Your menus.</h1>
+    <p>This is a neutral menu framework. The sample sections are placeholders only. Rename them, replace their icons, add the options your game needs or remove anything you don't need.</p>
+    <div class="welcome-actions"><button class="primary" id="openEditor">✎ Customise menus</button><button id="openAdmin">⚙ Admin testing</button></div>
+    <div class="integration-note"><b>Gameplay connection</b><span>Choosing an option sends a named event to your game. The menu does not assume what the option should do.</span><code>window.addEventListener("game-menu:action", handler)</code></div>
+  </section>
+</main>
+
+<nav id="menuDock" class="menu-dock" aria-label="Game menus"></nav>
+<section id="menuPanel" class="floating-panel menu-panel" hidden aria-live="polite"></section>
+
+<section id="settingsPanel" class="floating-panel settings-panel" hidden role="dialog" aria-label="Settings">
+  <div class="panel-heading"><b>Settings</b><button class="close-button" data-close="settings" aria-label="Close settings">×</button></div>
+  <label class="setting-row"><span>Appearance</span><select id="themeSelect"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+  <label class="setting-row"><span>Interface size</span><select id="sizeSelect"><option value="compact">Compact</option><option value="standard">Standard</option></select></label>
+  <label class="setting-row"><span>Motion effects</span><select id="motionSelect"><option value="on">Enabled</option><option value="off">Reduced</option></select></label>
+  <div class="settings-divider"></div>
+  <button class="wide-button" id="settingsExport">Export menu configuration</button>
+  <button class="wide-button" id="settingsReset">Restore placeholder menus</button>
+  <p class="small-note">Settings and menu configuration are stored locally in this browser. Export a configuration to reuse it in another game.</p>
+</section>
+
+<section id="adminPanel" class="floating-panel admin-panel" hidden role="dialog" aria-label="Admin testing panel">
+  <div class="panel-heading"><b>Admin · Testing tools</b><button class="close-button" data-close="admin" aria-label="Close admin panel">×</button></div>
+  <p class="small-note">Development tools for checking menu connections. These controls are a demo and are not secure production permissions.</p>
+  <div class="admin-stats"><div><b id="testCount">0</b><small>Test actions</small></div><div><b id="eventCount">0</b><small>Events sent</small></div></div>
+  <label class="field-label" for="adminEventName">Test event name</label><input id="adminEventName" value="sample-action" maxlength="48">
+  <label class="field-label" for="adminEventPayload">Test event data</label><textarea id="adminEventPayload" rows="3">{ "source": "admin-panel", "test": true }</textarea>
+  <button class="primary wide-button" id="sendTestEvent">Send test event</button>
+  <button class="wide-button" id="testToast">Test notification</button>
+  <div class="settings-divider"></div><b class="subheading">Recent test activity</b><ol id="adminLog" class="admin-log"><li>No test actions yet.</li></ol>
+  <button class="wide-button danger-button" id="clearAdminLog">Clear test log</button>
+</section>
+
+<section id="editorModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-label="Menu editor">
+  <div class="editor-window">
+    <div class="panel-heading"><div><b>Menu editor</b><small>Configure the menus for this game</small></div><button class="close-button" data-close="editor" aria-label="Close editor">×</button></div>
+    <div class="editor-toolbar"><button id="addMenuButton" class="primary">＋ Add menu</button><button id="importConfigButton">Import JSON</button><button id="exportConfigButton">Export JSON</button><input id="importConfigFile" type="file" accept="application/json,.json" hidden></div>
+    <p class="small-note">Edit a menu's name, icon and options. Icons can be emoji, short text or a symbol. Remove sections that do not apply to your game.</p>
+    <div id="editorList" class="editor-list"></div>
+    <div class="editor-footer"><button id="cancelEditor">Cancel</button><button id="saveEditor" class="primary">Save configuration</button></div>
+  </div>
+</section>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="app.js"></script>
+</body></html>
