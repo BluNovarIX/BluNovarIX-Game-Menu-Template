@@ -1,13 +1,13 @@
 (() => {
 "use strict";
-const DEFAULT_CONFIG=[
+const DEFAULT_CONFIG=window.GAME_MENU_CONFIG||[
  {id:"locations",label:"Locations",icon:"📍",description:"Placeholder for places, bases, stations or terminals.",options:[{id:"overview",label:"Overview",icon:"🗺️",description:"Open the locations overview."},{id:"manage",label:"Manage locations",icon:"🏢",description:"Manage owned locations."}]},
  {id:"units",label:"Units",icon:"🚘",description:"Placeholder for vehicles, aircraft, equipment or teams.",options:[{id:"overview",label:"Unit overview",icon:"🚘",description:"View available and active units."},{id:"purchase",label:"Acquire units",icon:"＋",description:"Open the unit purchase screen."}]},
  {id:"operations",label:"Operations",icon:"📋",description:"Placeholder for missions, jobs, flights or tasks.",options:[{id:"active",label:"Active operations",icon:"📂",description:"View current operations."},{id:"history",label:"History",icon:"🕘",description:"Review completed operations."}]},
  {id:"personnel",label:"Personnel",icon:"👥",description:"Placeholder for staff, crews, pilots or employees.",options:[{id:"roster",label:"Personnel roster",icon:"👤",description:"View and manage personnel."}]}
 ];
 const $=s=>document.querySelector(s),clone=x=>JSON.parse(JSON.stringify(x)),safe=(v)=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const CONFIG_KEY="blunovarix-game-menu-config-v2",SETTINGS_KEY="blunovarix-game-menu-settings-v1";
+const GAME_NAMESPACE=document.body.dataset.gameId||location.pathname;const CONFIG_KEY="blunovarix-game-menu-config-v2:"+GAME_NAMESPACE,SETTINGS_KEY="blunovarix-game-menu-settings-v1:"+GAME_NAMESPACE;
 let config=readConfig(),settings=readSettings(),activeMenu=null,editDraft=null,toastTimer=0,testActions=0,eventCount=0,logItems=[];
 function readConfig(){try{const x=JSON.parse(localStorage.getItem(CONFIG_KEY));return validConfig(x)?x:clone(DEFAULT_CONFIG)}catch{return clone(DEFAULT_CONFIG)}}
 function readSettings(){try{return Object.assign({theme:"dark",size:"compact",motion:"on"},JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}"))}catch{return{theme:"dark",size:"compact",motion:"on"}}}
